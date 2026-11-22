@@ -1,0 +1,11 @@
+{
+  "id": "zeis01-fiolet-nocny",
+  "type": "theme",
+  "name": "Fiolet nocny",
+  "description": "Ciemny motyw z fioletowym akcentem. Przykładowy dodatek katalogu.",
+  "version": "1.0",
+  "author": "Zeis01",
+  "tags": ["ciemny", "fiolet"],
+  "files": ["fiolet-nocny.theme.json"],
+  "updated": "2026-11-22T17:00:00.000Z"
+}

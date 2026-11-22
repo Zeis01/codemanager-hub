@@ -1,0 +1,29 @@
+{
+ "v": 1,
+ "updated": "2026-11-22T16:32:27.012Z",
+ "count": 1,
+ "items": [
+  {
+   "id": "zeis01-fiolet-nocny",
+   "type": "theme",
+   "name": "Fiolet nocny",
+   "description": "Ciemny motyw z fioletowym akcentem. Przykładowy dodatek katalogu.",
+   "version": "1.0",
+   "author": "Zeis01",
+   "tags": [
+    "ciemny",
+    "fiolet"
+   ],
+   "games": [],
+   "updated": "2026-11-22T17:00:00.000Z",
+   "files": [
+    {
+     "path": "fiolet-nocny.theme.json",
+     "size": 180,
+     "sha256": "48246ecde5f70a28748242d7cb3eff56982cc1545a0f1b1317b4cbc4f138f33a"
+    }
+   ],
+   "size": 180
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Fiolet nocny",
+  "type": "dark",
+  "extends": "midnight",
+  "colors": { "accent": "#a78bfa", "accentStrong": "#7c3aed", "onAccent": "#ffffff", "folder": "#c4b5fd" }
+}

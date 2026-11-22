@@ -8,6 +8,7 @@ const TYPES = {
   template: { name: 'Szablon serwera', ext: /\.template\.json$/i, maxFile: 64 * 1024, auto: true },
   blocks: { name: 'Schemat bloczkowy', ext: /\.cmblocks$/i, maxFile: 1024 * 1024, auto: true },
   bot: { name: 'Bot Discord', ext: /\.bot\.json$/i, maxFile: 256 * 1024, auto: true },
+  language: { name: 'Język', ext: /\.lang\.json$/i, maxFile: 1024 * 1024, auto: true },
   plugin: { name: 'Wtyczka', ext: /\.(js|json|md|txt|lua|png|svg)$/i, maxFile: 512 * 1024, maxFiles: 40, auto: false },
 };
 const COLOR_KEYS = ['bg0', 'bg1', 'bg2', 'bg3', 'bg4', 'line', 'line2', 'input', 'text', 'text2', 'text3', 'accent', 'accentStrong', 'onAccent', 'warn', 'error', 'info', 'sidebar', 'titlebar', 'folder'];
@@ -82,6 +83,22 @@ function validateItem(item, files, { author } = {}) {
       if (!Array.isArray(b.commands) || !Array.isArray(b.events)) err('Bot: wymagane listy commands i events.');
       const f = hasForbidden(b); if (f) err(`Bot zawiera pole „${f}” – usuń tokeny, hasła i webhooki przed udostępnieniem.`);
       if (b.guildId) warnings.push('ID serwera Discord zostanie usunięte przy instalacji.');
+    }
+    if (item.type === 'language' && one != null) {
+      const L = parse(one, names[0]);
+      if (!plainText(L.name, 40)) err('Język: brak nazwy (pole name, np. "Deutsch").');
+      if (!/^[a-z]{2,3}(-[A-Z]{2})?$/.test(String(L.code || ''))) err('Język: pole code w formacie np. "de" albo "pt-BR".');
+      else if (['pl', 'en'].includes(L.code)) err('Język: polski i angielski są wbudowane – wybierz inny kod.');
+      if (!L.exact || typeof L.exact !== 'object' || Array.isArray(L.exact)) err('Język: brak tłumaczeń (exact).');
+      else {
+        const ent = Object.entries(L.exact);
+        if (ent.length > 20000) err('Język: za dużo wpisów.');
+        if (ent.some(([k, v]) => typeof v !== 'string' || k.length > 2000 || v.length > 2000)) err('Język: każde tłumaczenie musi być tekstem (do 2000 znaków).');
+        const filled = ent.filter(([k, v]) => v.trim() && v !== k).length;
+        if (filled < 50) err(`Język: przetłumaczono tylko ${filled} tekstów – dodaj więcej przed udostępnieniem.`);
+      }
+      if (L.patterns != null && (!Array.isArray(L.patterns) || L.patterns.length > 5000 || L.patterns.some(p => !Array.isArray(p) || p.length !== 2 || typeof p[0] !== 'string' || typeof p[1] !== 'string' || (p[0].match(/\{\}/g) || []).length !== (p[1].match(/\{\}/g) || []).length))) err('Język: patterns to lista par ["tekst {}", "translation {}"] z tą samą liczbą {}.');
+      for (const k of Object.keys(L)) if (!['name', 'code', 'author', 'version', 'exact', 'patterns', 'base'].includes(k)) err('Język: nieznane pole ' + k);
     }
     if (item.type === 'plugin') {
       if (!names.includes('plugin.json')) err('Wtyczka: brak plugin.json.');

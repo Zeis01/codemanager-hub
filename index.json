@@ -1,8 +1,47 @@
 {
  "v": 1,
- "updated": "2026-11-22T16:32:27.012Z",
- "count": 1,
+ "updated": "2026-11-27T16:27:15.725Z",
+ "count": 2,
  "items": [
+  {
+   "id": "zeis01-trainery",
+   "type": "plugin",
+   "name": "Trainer i kody",
+   "description": "Zakładka na stronie gry z kodami konsoli i kodami oszustw dla ponad 30 gier, przełącznikami trybów deweloperskich (RimWorld, Wiedźmin 3, ETS2/ATS) i modami-trainerami do zainstalowania jednym kliknięciem. Bez edycji pamięci gry.",
+   "version": "1.0.0",
+   "author": "Zeis01",
+   "tags": [
+    "trainer",
+    "kody",
+    "cheaty",
+    "konsola"
+   ],
+   "games": [],
+   "updated": "2026-11-27T18:00:00.000Z",
+   "files": [
+    {
+     "path": "plugin.json",
+     "size": 310,
+     "sha256": "67cee0ccc4ecd82cc150a062b8aeeeaa6d48c985238c388d112450be67e823a1"
+    },
+    {
+     "path": "main.js",
+     "size": 5770,
+     "sha256": "9e4a3ff53a1d89b620a1b30adbf280e15076172b8dee50f41f7ac594732ced3c"
+    },
+    {
+     "path": "data.js",
+     "size": 17739,
+     "sha256": "f32fc35760d132ca489d6f17f5ea95de022703c3925446b05ffb8db38c3b6212"
+    },
+    {
+     "path": "README.md",
+     "size": 1265,
+     "sha256": "180722ef44acd41f58c3e7fbd63338f7f9c6385d19858fa36da872a7764ba108"
+    }
+   ],
+   "size": 25084
+  },
   {
    "id": "zeis01-fiolet-nocny",
    "type": "theme",
@@ -19,11 +58,11 @@
    "files": [
     {
      "path": "fiolet-nocny.theme.json",
-     "size": 180,
-     "sha256": "48246ecde5f70a28748242d7cb3eff56982cc1545a0f1b1317b4cbc4f138f33a"
+     "size": 186,
+     "sha256": "57a242e1154ab7f8a9f8a768b926dc1f99108287b05d284996fabc03007a5e1d"
     }
    ],
-   "size": 180
+   "size": 186
   }
  ]
 }

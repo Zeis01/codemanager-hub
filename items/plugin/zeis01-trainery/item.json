@@ -1,0 +1,12 @@
+{
+  "id": "zeis01-trainery",
+  "type": "plugin",
+  "name": "Trainer i kody",
+  "description": "Zakładka na stronie gry z kodami konsoli i kodami oszustw dla ponad 30 gier, przełącznikami trybów deweloperskich (RimWorld, Wiedźmin 3, ETS2/ATS) i modami-trainerami do zainstalowania jednym kliknięciem. Bez edycji pamięci gry.",
+  "version": "1.0.0",
+  "author": "Zeis01",
+  "tags": ["trainer", "kody", "cheaty", "konsola"],
+  "games": [],
+  "updated": "2026-11-27T18:00:00.000Z",
+  "files": ["plugin.json", "main.js", "data.js", "README.md"]
+}

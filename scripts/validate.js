@@ -12,7 +12,7 @@ const TYPES = {
   plugin: { name: 'Wtyczka', ext: /\.(js|json|md|txt|lua|png|svg)$/i, maxFile: 512 * 1024, maxFiles: 40, auto: false },
 };
 const COLOR_KEYS = ['bg0', 'bg1', 'bg2', 'bg3', 'bg4', 'line', 'line2', 'input', 'text', 'text2', 'text3', 'accent', 'accentStrong', 'onAccent', 'warn', 'error', 'info', 'sidebar', 'titlebar', 'folder'];
-const BASES = ['classic', 'graphite', 'light', 'midnight', 'forest', 'contrast'];
+const BASES = ['classic', 'graphite', 'light', 'midnight', 'forest', 'contrast', 'kreda', 'kredaNoc'];
 const COLOR = /^(#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\))$/i;
 const SERVER_TYPES = ['minecraft', 'valheim', 'rust', 'cs2', 'l4d2', 'unturned', 'tf2', 'terraria', 'projectzomboid', 'dayz', 'armareforger', 'fivem', 'redm', 'mta', 'beammp', 'palworld', 'satisfactory', 'sevendays', 'garrysmod'];
 const ID = /^[a-z0-9][a-z0-9-]{1,62}$/;
@@ -60,7 +60,13 @@ function validateItem(item, files, { author } = {}) {
       if (th.extends && !BASES.includes(th.extends)) err('Motyw: extends może wskazywać tylko motyw wbudowany (' + BASES.join(', ') + ').');
       if (!th.colors || typeof th.colors !== 'object') err('Motyw: brak kolorów (colors).');
       else for (const [k, v] of Object.entries(th.colors)) { if (!COLOR_KEYS.includes(k)) err('Motyw: nieznany kolor ' + k); else if (!COLOR.test(String(v).trim())) err(`Motyw: zła wartość koloru ${k}: ${v}`); }
-      for (const k of Object.keys(th)) if (!['name', 'type', 'extends', 'colors', 'author', 'description'].includes(k)) err('Motyw: nieznane pole ' + k);
+      for (const k of Object.keys(th)) if (!['name', 'type', 'extends', 'colors', 'author', 'description', 'radius', 'layout', 'style', 'font', 'density', 'background', 'fonts'].includes(k)) err('Motyw: nieznane pole ' + k);
+      if (th.layout != null && !['side', 'top'].includes(th.layout)) err('Motyw: layout musi być "side" albo "top".');
+      if (th.style != null && !['kreda'].includes(th.style)) err('Motyw: nieznany styl ' + th.style);
+      if (th.font != null && !['system', 'manrope', 'segoe'].includes(th.font)) err('Motyw: nieznana czcionka ' + th.font);
+      if (th.density != null && !['compact', 'normal', 'roomy'].includes(th.density)) err('Motyw: gęstość to compact, normal albo roomy.');
+      if (th.radius != null && !(typeof th.radius === 'number' && th.radius >= 0 && th.radius <= 20)) err('Motyw: radius 0–20.');
+      if (th.background != null) { if (typeof th.background !== 'object') err('Motyw: background musi być obiektem.'); else if (th.background.image) err('Motyw ze zdjęciem tła nie może trafić do katalogu – udostępnij go bez zdjęcia.'); }
     }
     if (item.type === 'template' && one != null) {
       const tp = parse(one, names[0]);

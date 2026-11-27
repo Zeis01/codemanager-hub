@@ -1,169 +1,148 @@
-// Dane wtyczki „Trainer i kody”: kody konsoli, kody oszustw, tryby deweloperskie i mody-trainery dla gier w CodeManagerze.
-// Pozycja: { t: tytuł, d: opis, c: kod do wpisania, srv: typy serwerów CodeManagera, q: wyszukiwanie moda, src: serwis, link }
+// Dane wtyczki „Trainer i kody” 2.0: opcje w stylu trainerów (przełączniki, suwaki, pola, przyciski) dla gier z CodeManagera.
+// Opcja: { t: nazwa, d: opis, k: toggle|slider|number|text|button, on/off: polecenia przełącznika, c: polecenie ({v} = wartość),
+//          min/max/step/v (start)/u (jednostka), srv: typy serwerów CodeManagera, copy: tylko do skopiowania }
+// Sposób wykonania gry: exec: { mode: console|chat|type, open: klawisz konsoli, close: zamykać konsolę }
 'use strict';
 
-const BETH = (money, extra = []) => [
-  { title: 'Podstawowe', note: 'Konsola: klawisz ~ (tylda) albo ` w grze. Kody wyłączają osiągnięcia Steam w tej sesji.', items: [
-    { t: 'Nieśmiertelność', d: 'Brak obrażeń, nieskończona wytrzymałość i magia.', c: 'tgm' },
-    { t: 'Przechodzenie przez ściany', d: 'Latanie i przenikanie przez obiekty.', c: 'tcl' },
-    { t: 'Wolna kamera', c: 'tfc' },
-    { t: 'Ukryj interfejs', d: 'Do zrzutów ekranu.', c: 'tm' },
-    { t: 'Pieniądze', d: money.d, c: `player.additem 0000000f ${money.n}` },
-    { t: 'Udźwig', d: 'Nieograniczony ekwipunek.', c: 'player.setav carryweight 9999' },
-    { t: 'Szybszy ruch', c: 'player.setav speedmult 200' },
-    { t: 'Awans o poziom', c: 'player.advlevel' },
-    { t: 'Otwórz zamek', d: 'Najpierw kliknij drzwi/skrzynię w konsoli.', c: 'unlock' },
-    { t: 'Szukaj ID przedmiotu', d: 'Wyświetla ID do użycia w player.additem.', c: 'help "żelazny miecz" 4' },
-    ...extra,
+const T = (t, on, off, d) => ({ t, k: 'toggle', on, off: off === undefined ? on : off, d });
+const S = (t, c, min, max, v, o = {}) => ({ t, k: 'slider', c, min, max, v, ...o });
+const N = (t, c, v, d) => ({ t, k: 'number', c, v, d });
+const B = (t, c, d) => ({ t, k: 'button', c, d });
+
+const BETH_COMMON = [
+  { title: 'Gracz', items: [
+    T('Nieśmiertelność', 'tgm', 'tgm', 'Brak obrażeń, nieskończona wytrzymałość i magia / punkty akcji.'),
+    T('Przenikanie przez ściany', 'tcl'), T('Wolna kamera', 'tfc'), T('Ukryj interfejs', 'tm'),
+    B('Wylecz', 'player.restoreav health 1000'),
+    S('Szybkość ruchu', 'player.setav speedmult {v}', 50, 500, 100, { u: '%', step: 10 }),
+    S('Udźwig', 'player.setav carryweight {v}', 100, 10000, 300, { step: 100 }),
+    B('Awans o poziom', 'player.advlevel'),
+  ] },
+  { title: 'Świat', items: [
+    T('Zatrzymaj postacie (AI)', 'tai'), T('Postacie nie walczą', 'tcai'),
+    S('Pora dnia', 'set gamehour to {v}', 0, 23, 12, { u: ':00' }),
+    S('Upływ czasu', 'set timescale to {v}', 1, 100, 20),
+    B('Zabij wrogów w pobliżu', 'killall'), B('Otwórz zamek (zaznaczony w konsoli)', 'unlock'),
   ] },
 ];
 
-module.exports = {
-  skyrimse: { intro: 'Kody konsoli Skyrima. Działają w Special i Anniversary Edition.', sections: [
-    ...BETH({ d: '1000 sztuk złota.', n: 1000 }, [
-      { t: 'Dusze smoków', c: 'player.modav dragonsouls 10' },
-      { t: 'Umiejętność +', d: 'Zamień smithing na inną umiejętność (onehanded, destruction, sneak…).', c: 'player.advskill smithing 1000' },
-      { t: 'Zmień wygląd postaci', d: 'Zapisz grę przed użyciem.', c: 'showracemenu' },
-      { t: 'Pokój testowy ze wszystkimi przedmiotami', c: 'coc qasmoke' },
-      { t: 'Ożyw wybraną postać', c: 'resurrect' },
-    ]),
-    { title: 'Mody-trainery', items: [{ t: 'Menu cheatów w grze (Cheat Room / AddItemMenu)', d: 'Menu z przedmiotami, zaklęciami i ustawieniami bez wpisywania kodów.', q: 'additem menu', src: 'nexus' }] },
+const G = {
+  skyrimse: { exec: { mode: 'console', open: 'grave' }, intro: 'Opcje działają przez konsolę Skyrima – CodeManager sam ją otwiera i wpisuje polecenie. Wyłączają osiągnięcia w tej sesji.', sections: [
+    ...BETH_COMMON,
+    { title: 'Zasoby', items: [N('Złoto', 'player.additem 0000000f {v}', 1000), N('Wytrychy', 'player.additem 0000000a {v}', 50), N('Dusze smoków', 'player.modav dragonsouls {v}', 5), S('Poziom postaci', 'player.setlevel {v}', 1, 81, 30), B('Zmień wygląd postaci', 'showracemenu', 'Zapisz grę przed użyciem.')] },
+    { title: 'Mody-trainery', items: [{ t: 'Menu przedmiotów w grze (AddItemMenu)', q: 'additem menu', src: 'nexus' }] },
   ] },
-  fallout4: { intro: 'Kody konsoli Fallouta 4.', sections: [
-    ...BETH({ d: '1000 kapsli.', n: 1000 }, [
-      { t: 'Wytrychy', c: 'player.additem 0000000a 100' },
-      { t: 'Stymulanty', c: 'player.additem 00023736 50' },
-      { t: 'Rdzenie fuzyjne', c: 'player.additem 00075fe4 10' },
-      { t: 'Wszystkie znaczniki na mapie', c: 'tmm 1' },
-      { t: 'Zmień wygląd postaci', c: 'showlooksmenu player 1' },
-      { t: 'Punkty akcji', c: 'player.setav actionpoints 9999' },
-    ]),
-    { title: 'Mody-trainery', items: [{ t: 'Cheat Terminal', d: 'Terminal w Pip-Boyu z przedmiotami, perkami i ustawieniami.', q: 'Cheat Terminal', src: 'nexus' }] },
+  fallout4: { exec: { mode: 'console', open: 'grave' }, intro: 'Opcje działają przez konsolę Fallouta 4.', sections: [
+    ...BETH_COMMON,
+    { title: 'Zasoby', items: [N('Kapsle', 'player.additem 0000000f {v}', 1000), N('Wytrychy', 'player.additem 0000000a {v}', 50), N('Stymulanty', 'player.additem 00023736 {v}', 20), N('Rdzenie fuzyjne', 'player.additem 00075fe4 {v}', 5), S('Punkty akcji', 'player.setav actionpoints {v}', 50, 1000, 100, { step: 10 }), B('Wszystkie znaczniki na mapie', 'tmm 1'), B('Zmień wygląd postaci', 'showlooksmenu player 1')] },
+    { title: 'Mody-trainery', items: [{ t: 'Cheat Terminal', d: 'Terminal z cheatami w Pip-Boyu.', q: 'Cheat Terminal', src: 'nexus' }] },
   ] },
-  witcher3: { intro: 'Wiedźmin 3 ma ukrytą konsolę deweloperską. Włącz ją przełącznikiem poniżej, potem w grze naciśnij ~ (albo F2).', toggles: ['witcherConsole'], sections: [
-    { title: 'Kody konsoli', items: [
-      { t: 'Nieśmiertelność', c: 'god' }, { t: 'Pieniądze', d: '10 000 koron.', c: 'addmoney(10000)' }, { t: 'Doświadczenie', c: 'addexp(5000)' }, { t: 'Ustaw poziom', c: 'setlevel(30)' },
-      { t: 'Wylecz Geralta', c: 'healme' }, { t: 'Zabij wrogów w pobliżu', c: 'killall' }, { t: 'Płotka bez zmęczenia', c: 'staminapony' },
-      { t: 'Wszystkie drogowskazy', d: 'Odblokowuje szybką podróż.', c: 'ShowAllFT(1)' }, { t: 'Pogoda: słońce', c: 'changeweather(WT_Clear)' }, { t: 'Reset umiejętności', c: 'cleardevelop' },
-      { t: 'Miecz Aerondight', c: "additem('Aerondight EP2')" },
-    ] },
+  witcher3: { exec: { mode: 'console', open: 'grave' }, toggles: ['witcherConsole'], intro: 'Najpierw włącz konsolę przełącznikiem poniżej i uruchom grę ponownie. Konsolę otwiera ~ albo F2 (zależnie od klawiatury).', sections: [
+    { title: 'Gracz', items: [T('Nieśmiertelność', 'god'), B('Wylecz', 'healme'), B('Płotka bez zmęczenia', 'staminapony'), S('Poziom', 'setlevel({v})', 1, 100, 30), N('Doświadczenie', 'addexp({v})', 5000), B('Reset umiejętności', 'cleardevelop')] },
+    { title: 'Zasoby', items: [N('Korony', 'addmoney({v})', 10000), B('Miecz Aerondight', "additem('Aerondight EP2')")] },
+    { title: 'Świat', items: [B('Zabij wrogów w pobliżu', 'killall'), B('Odkryj drogowskazy', 'ShowAllFT(1)'), B('Pogoda: słońce', 'changeweather(WT_Clear)')] },
   ] },
-  cyberpunk2077: { intro: 'Kody wpisuje się w konsoli Cyber Engine Tweaks (CET). Najpierw zainstaluj CET, w grze otwórz nakładkę klawiszem ustawionym przy pierwszym uruchomieniu.', sections: [
+  cyberpunk2077: { exec: { mode: 'type', submit: true }, intro: 'Opcje wpisują polecenia w konsoli Cyber Engine Tweaks. Najpierw w grze otwórz nakładkę CET (konsola musi być aktywna), potem użyj opcji.', sections: [
     { title: 'Wymagane', items: [{ t: 'Cyber Engine Tweaks', d: 'Konsola i nakładka dla modów.', q: 'Cyber Engine Tweaks', src: 'nexus' }] },
-    { title: 'Kody (konsola CET)', items: [
-      { t: 'Pieniądze', d: '100 000 eurodolarów.', c: 'Game.AddToInventory("Items.money", 100000)' },
-      { t: 'Poziom', c: 'Game.SetLevel("Level", 50, 1)' }, { t: 'Reputacja', c: 'Game.SetLevel("StreetCred", 50, 1)' },
-      { t: 'Punkty atrybutów', c: 'Game.AddDevelopmentPoints("Primary", 5)' }, { t: 'Punkty atutów', c: 'Game.AddDevelopmentPoints("Secondary", 5)' },
-      { t: 'Pogoda: słońce', c: 'Game.GetWeatherSystem():SetWeather("24h_weather_sunny", 0, 5)' },
-    ] },
-    { title: 'Mody-trainery', items: [{ t: 'Simple Menu', d: 'Menu cheatów (nieśmiertelność, przedmioty, teleport) w nakładce CET.', q: 'Simple Menu', src: 'nexus' }] },
+    { title: 'Zasoby', items: [N('Eurodolary', 'Game.AddToInventory("Items.money", {v})', 100000), S('Poziom', 'Game.SetLevel("Level", {v}, 1)', 1, 60, 50), S('Reputacja', 'Game.SetLevel("StreetCred", {v}, 1)', 1, 50, 50), N('Punkty atrybutów', 'Game.AddDevelopmentPoints("Primary", {v})', 5), N('Punkty atutów', 'Game.AddDevelopmentPoints("Secondary", {v})', 5)] },
+    { title: 'Świat', items: [B('Pogoda: słońce', 'Game.GetWeatherSystem():SetWeather("24h_weather_sunny", 0, 5)')] },
+    { title: 'Mody-trainery', items: [{ t: 'Simple Menu', d: 'Pełne menu cheatów w nakładce CET.', q: 'Simple Menu', src: 'nexus' }] },
   ] },
-  gta5: { intro: 'Kody tylko do trybu fabularnego – wpisz je na klawiaturze w czasie gry albo wybierz numer w telefonie (1-999-…).', warning: 'W GTA Online nie używaj kodów ani trainerów – grozi to banem konta.', sections: [
-    { title: 'Postać', items: [
-      { t: 'Nieśmiertelność (5 min)', c: 'PAINKILLER' }, { t: 'Zdrowie i pancerz', c: 'TURTLE' }, { t: 'Broń i amunicja', c: 'TOOLUP' },
-      { t: 'Obniż poziom poszukiwania', c: 'LAWYERUP' }, { t: 'Podnieś poziom poszukiwania', c: 'FUGITIVE' }, { t: 'Superskok', c: 'HOPTOIT' },
-      { t: 'Szybki bieg', c: 'CATCHME' }, { t: 'Szybkie pływanie', c: 'GOTGILLS' }, { t: 'Spowolnione celowanie', c: 'DEADEYE' }, { t: 'Spadochron', c: 'SKYDIVE' },
-    ] },
-    { title: 'Pojazdy', items: [
-      { t: 'Helikopter Buzzard', c: 'BUZZOFF' }, { t: 'Motocykl PCJ-600', c: 'ROCKET' }, { t: 'Samochód Comet', c: 'COMET' }, { t: 'Rapid GT', c: 'RAPIDGT' },
-      { t: 'Samolot kaskaderski', c: 'BARNSTORM' }, { t: 'Rower BMX', c: 'BANDIT' }, { t: 'Limuzyna', c: 'VINEWOOD' }, { t: 'Śliskie drogi', c: 'SNOWDAY' },
-    ] },
-    { title: 'Świat', items: [{ t: 'Zmień pogodę', c: 'MAKEITRAIN' }, { t: 'Zwolnione tempo', c: 'SLOWMO' }, { t: 'Opadanie z nieba', c: 'SKYFALL' }] },
-    { title: 'Mody-trainery', items: [{ t: 'Menyoo PC', d: 'Rozbudowany trainer do trybu fabularnego (wymaga Script Hook V).', link: 'https://www.gta5-mods.com/scripts/menyoo-pc-sp' }, { t: 'Simple Trainer for GTA V', link: 'https://www.gta5-mods.com/scripts/simple-trainer-for-gtav' }] },
+  gta5: { exec: { mode: 'console', open: 'grave', close: false }, intro: 'Kody trybu fabularnego – CodeManager otwiera okno kodów (~) i wpisuje kod.', warning: 'W GTA Online nie używaj kodów ani trainerów – grozi to banem konta.', sections: [
+    { title: 'Gracz', items: [B('Nieśmiertelność (5 min)', 'PAINKILLER'), B('Zdrowie i pancerz', 'TURTLE'), B('Broń i amunicja', 'TOOLUP'), B('Obniż poziom poszukiwania', 'LAWYERUP'), B('Podnieś poziom poszukiwania', 'FUGITIVE'), B('Superskok', 'HOPTOIT'), B('Szybki bieg', 'CATCHME'), B('Szybkie pływanie', 'GOTGILLS'), B('Spowolnione celowanie', 'DEADEYE'), B('Spadochron', 'SKYDIVE')] },
+    { title: 'Pojazdy', items: [B('Helikopter Buzzard', 'BUZZOFF'), B('Motocykl PCJ-600', 'ROCKET'), B('Samochód Comet', 'COMET'), B('Rapid GT', 'RAPIDGT'), B('Samolot kaskaderski', 'BARNSTORM'), B('Rower BMX', 'BANDIT'), B('Limuzyna', 'VINEWOOD'), B('Śliskie drogi', 'SNOWDAY')] },
+    { title: 'Świat', items: [B('Zmień pogodę', 'MAKEITRAIN'), B('Zwolnione tempo', 'SLOWMO'), B('Spadanie z nieba', 'SKYFALL')] },
+    { title: 'Mody-trainery', items: [{ t: 'Menyoo PC', d: 'Trainer do trybu fabularnego (wymaga Script Hook V).', link: 'https://www.gta5-mods.com/scripts/menyoo-pc-sp' }] },
   ] },
-  gtasa: { intro: 'Kody wpisz na klawiaturze w czasie gry.', sections: [{ title: 'Kody', items: [
-    { t: 'Zdrowie, pancerz i 250 000 $', c: 'HESOYAM' }, { t: 'Nieskończone zdrowie', c: 'BAGUVIX' }, { t: 'Bez poszukiwania', c: 'AEZAKMI' }, { t: 'Nieskończona amunicja', c: 'FULLCLIP' },
-    { t: 'Broń – zestaw 1', c: 'LXGIWYL' }, { t: 'Broń – zestaw 2', c: 'PROFESSIONALSKIT' }, { t: 'Broń – zestaw 3', c: 'UZUMYMW' }, { t: 'Plecak odrzutowy', c: 'ROCKETMAN' },
-    { t: 'Czołg Rhino', c: 'AIWPRTON' }, { t: 'Wysadź wszystkie auta', c: 'CPKTNWT' },
+  gtasa: { exec: { mode: 'type' }, intro: 'CodeManager wpisuje kod na klawiaturze w czasie gry.', sections: [
+    { title: 'Gracz', items: [B('Zdrowie, pancerz i 250 000 $', 'HESOYAM'), B('Nieskończone zdrowie', 'BAGUVIX'), B('Bez poszukiwania', 'AEZAKMI'), B('Nieskończona amunicja', 'FULLCLIP'), B('Plecak odrzutowy', 'ROCKETMAN')] },
+    { title: 'Broń i pojazdy', items: [B('Broń – zestaw 1', 'LXGIWYL'), B('Broń – zestaw 2', 'PROFESSIONALSKIT'), B('Broń – zestaw 3', 'UZUMYMW'), B('Czołg Rhino', 'AIWPRTON'), B('Wysadź wszystkie auta', 'CPKTNWT')] },
+  ] },
+  gta4: { intro: 'Kody GTA IV wybiera się w telefonie Nico – skopiuj numer i zadzwoń.', sections: [{ title: 'Kody (telefon)', items: [
+    { t: 'Zdrowie i pancerz', c: '482-555-0100', copy: true }, { t: 'Broń – zestaw 1', c: '486-555-0150', copy: true }, { t: 'Broń – zestaw 2', c: '486-555-0100', copy: true },
+    { t: 'Usuń poszukiwanie', c: '267-555-0100', copy: true }, { t: 'Podnieś poszukiwanie', c: '267-555-0150', copy: true }, { t: 'Helikopter Annihilator', c: '359-555-0100', copy: true },
   ] }] },
-  gta4: { intro: 'Wybierz numer w telefonie Nico.', sections: [{ title: 'Kody (telefon)', items: [
-    { t: 'Zdrowie i pancerz', c: '482-555-0100' }, { t: 'Broń – zestaw 1', c: '486-555-0150' }, { t: 'Broń – zestaw 2', c: '486-555-0100' },
-    { t: 'Usuń poszukiwanie', c: '267-555-0100' }, { t: 'Podnieś poszukiwanie', c: '267-555-0150' }, { t: 'Helikopter Annihilator', c: '359-555-0100' },
-  ] }] },
-  minecraft: { intro: 'Polecenia czatu (świat z włączonymi kodami) albo konsoli serwera. Na serwerze CodeManagera wyślesz je przyciskiem „Na serwer”.', sections: [
-    { title: 'Tryb i świat', items: [
-      { t: 'Tryb kreatywny', c: '/gamemode creative @p', srv: ['minecraft'] }, { t: 'Tryb przetrwania', c: '/gamemode survival @p', srv: ['minecraft'] },
-      { t: 'Dzień', c: '/time set day', srv: ['minecraft'] }, { t: 'Bez deszczu', c: '/weather clear', srv: ['minecraft'] },
-      { t: 'Zatrzymaj cykl dnia', c: '/gamerule doDaylightCycle false', srv: ['minecraft'] }, { t: 'Zachowaj ekwipunek po śmierci', c: '/gamerule keepInventory true', srv: ['minecraft'] },
-      { t: 'Pokojowy poziom trudności', c: '/difficulty peaceful', srv: ['minecraft'] },
-    ] },
+  minecraft: { exec: { mode: 'chat', open: 't' }, server: ['minecraft'], intro: 'Na serwerze z CodeManagera opcje działają od razu przez konsolę serwera. W świecie jednoosobowym (z kodami) CodeManager wpisuje polecenie na czacie.', sections: [
     { title: 'Gracz', items: [
-      { t: 'Diamenty', c: '/give @p minecraft:diamond 64', srv: ['minecraft'] }, { t: 'Doświadczenie', c: '/xp add @p 30 levels', srv: ['minecraft'] },
-      { t: 'Widzenie w ciemności', c: '/effect give @p minecraft:night_vision 99999 0 true', srv: ['minecraft'] }, { t: 'Regeneracja', c: '/effect give @p minecraft:regeneration 600 2', srv: ['minecraft'] },
-      { t: 'Ulecz', c: '/effect give @p minecraft:instant_health 1 10', srv: ['minecraft'] }, { t: 'Znajdź wioskę', c: '/locate structure minecraft:village_plains' },
+      T('Tryb kreatywny', '/gamemode creative @p', '/gamemode survival @p'), T('Bez obrażeń', '/effect give @p minecraft:resistance 99999 4 true', '/effect clear @p minecraft:resistance'),
+      T('Widzenie w ciemności', '/effect give @p minecraft:night_vision 99999 0 true', '/effect clear @p minecraft:night_vision'), T('Szybkość', '/effect give @p minecraft:speed 99999 2 true', '/effect clear @p minecraft:speed'),
+      T('Wysoki skok', '/effect give @p minecraft:jump_boost 99999 2 true', '/effect clear @p minecraft:jump_boost'), B('Ulecz', '/effect give @p minecraft:instant_health 1 10'), B('Najedz się', '/effect give @p minecraft:saturation 1 20'),
+      N('Poziomy doświadczenia', '/xp add @p {v} levels', 30),
+    ] },
+    { title: 'Ekwipunek', items: [N('Diamenty', '/give @p minecraft:diamond {v}', 64), N('Żelazo', '/give @p minecraft:iron_ingot {v}', 64), N('Jedzenie (pieczone mięso)', '/give @p minecraft:cooked_beef {v}', 32), { t: 'Dowolny przedmiot', k: 'text', c: '/give @p minecraft:{v} 1', placeholder: 'np. netherite_sword' }] },
+    { title: 'Świat', items: [
+      S('Godzina', '/time set {v}', 0, 24000, 1000, { step: 500 }), B('Bez deszczu', '/weather clear'), T('Zatrzymaj cykl dnia', '/gamerule doDaylightCycle false', '/gamerule doDaylightCycle true'),
+      T('Zachowaj ekwipunek po śmierci', '/gamerule keepInventory true', '/gamerule keepInventory false'), T('Bez potworów', '/difficulty peaceful', '/difficulty normal'), S('Szybkość tików (losowe zdarzenia)', '/gamerule randomTickSpeed {v}', 0, 50, 3),
     ] },
   ] },
-  valheim: null,
-  terraria: { intro: 'Terraria nie ma konsoli. Trainery to mody tModLoadera. Tryb Podróży (Journey) w grze daje też powielanie przedmiotów i nieśmiertelność.', sections: [
-    { title: 'Mody-trainery', items: [{ t: 'Cheat Sheet', d: 'Przeglądarka przedmiotów, NPC i narzędzia.', q: 'Cheat Sheet' }, { t: "HERO's Mod", d: 'Panel administratora: przedmioty, czas, pogoda, nieśmiertelność.', q: "HERO's Mod" }] },
+  valheim: { exec: { mode: 'console', open: 'f5' }, intro: 'Konsola: F5. Jeśli się nie otwiera, dodaj -console w Steam → Właściwości → Opcje uruchamiania. Najpierw użyj „Włącz kody”.', sections: [
+    { title: 'Najpierw', items: [B('Włącz kody', 'devcommands')] },
+    { title: 'Gracz', items: [T('Nieśmiertelność', 'god'), T('Wrogowie cię nie widzą', 'ghost'), T('Latanie i darmowe budowanie (Z, B)', 'debugmode'), T('Budowanie bez surowców', 'nocost'), B('Ulecz', 'heal'), { t: 'Umiejętność', k: 'text', c: 'raiseskill {v} 100', placeholder: 'np. Swords' }] },
+    { title: 'Zasoby', items: [N('Drewno', 'spawn Wood {v}', 50), N('Kamień', 'spawn Stone {v}', 50), N('Monety', 'spawn Coins {v}', 500), N('Żelazo', 'spawn Iron {v}', 20)] },
+    { title: 'Świat', items: [S('Pora dnia', 'tod {v}', 0, 1, 0.5, { step: 0.05 }), B('Odkryj mapę', 'exploremap'), B('Zabij wrogów w pobliżu', 'killall')] },
   ] },
-  stardew: { intro: 'Kody wpisuje się w oknie konsoli SMAPI (otwiera się razem z grą). Wygodniej jest użyć moda z menu.', sections: [
+  sevendays: { exec: { mode: 'console', open: 'f1' }, server: ['sevendays'], intro: 'Konsola: F1. Opcje świata działają też na serwerze z CodeManagera.', sections: [
+    { title: 'Gracz', items: [T('Tryb debugowania (nieśmiertelność, latanie)', 'dm'), T('Menu kreatywne (klawisz U)', 'cm'), N('Doświadczenie', 'giveselfxp {v}', 10000)] },
+    { title: 'Świat', items: [{ ...B('Dzień', 'settime day'), srv: ['sevendays'] }, { ...B('Noc', 'settime night'), srv: ['sevendays'] }, { ...B('Zrzut zaopatrzenia', 'spawnairdrop'), srv: ['sevendays'] }, { ...B('Zabij wszystkich wrogów', 'killall'), srv: ['sevendays'] }] },
+  ] },
+  projectzomboid: { exec: { mode: 'server' }, server: ['projectzomboid'], intro: 'Opcje działają na serwerze Project Zomboid uruchomionym w CodeManagerze. Wpisz swój nick u góry.', sections: [
+    { title: 'Gracz', items: [T('Nieśmiertelność', 'godmod "{nick}" -true', 'godmod "{nick}" -false'), T('Niewidzialność dla zombie', 'invisible "{nick}" -true', 'invisible "{nick}" -false'), T('Przechodzenie przez ściany', 'noclip "{nick}" -true', 'noclip "{nick}" -false'), B('Rola administratora', 'setaccesslevel "{nick}" admin'), { t: 'Daj przedmiot', k: 'text', c: 'additem "{nick}" "{v}" 1', placeholder: 'np. Base.Axe' }, { t: 'Doświadczenie stolarki', k: 'number', c: 'addxp "{nick}" Woodwork={v}', v: 5 }] },
+    { title: 'Świat', items: [B('Deszcz – start', 'startrain'), B('Deszcz – stop', 'stoprain'), B('Helikopter', 'chopper'), N('Horda zombie', 'createhorde {v}', 20), { t: 'Ogłoszenie', k: 'text', c: 'servermsg "{v}"', placeholder: 'Restart za 5 minut' }] },
+  ] },
+  subnautica: { exec: { mode: 'console', open: 'shift+enter', close: false }, intro: 'Najpierw włącz konsolę w grze: F3 i odznacz „Disable Console”. CodeManager otwiera ją skrótem Shift+Enter.', sections: [
+    { title: 'Gracz', items: [T('Bez obrażeń', 'nodamage'), T('Bez potrzeby tlenu', 'nooxygen'), T('Bez głodu i pragnienia', 'nosurvival'), T('Budowanie bez surowców', 'nocost'), T('Szybkie budowanie', 'fastbuild')] },
+    { title: 'Zasoby', items: [N('Tytan', 'item titanium {v}', 10), N('Miedź', 'item copper {v}', 10), B('Seaglide', 'item seaglide 1'), B('Odblokuj wszystkie plany', 'unlockall'), { t: 'Dowolny przedmiot', k: 'text', c: 'item {v} 1', placeholder: 'np. lithium' }] },
+    { title: 'Świat', items: [S('Pora dnia', 'daynight {v}', 0, 1, 0.5, { step: 0.05 })] },
+  ] },
+  factorio: { exec: { mode: 'console', open: 'grave', close: false }, intro: 'Polecenia /c wyłączają osiągnięcia w tym zapisie. Pierwsze polecenie gra każe potwierdzić – użyj opcji drugi raz.', sections: [
+    { title: 'Gracz', items: [T('Tryb oszusta (darmowe wytwarzanie)', '/c game.player.cheat_mode = true', '/c game.player.cheat_mode = false'), S('Szybkość biegu', '/c game.player.character_running_speed_modifier = {v}', 0, 5, 1, { step: 0.5 }), S('Szybkość ręcznego wytwarzania', '/c game.player.force.manual_crafting_speed_modifier = {v}', 0, 20, 5)] },
+    { title: 'Zasoby', items: [N('Płyty żelaza', '/c game.player.insert{name="iron-plate", count={v}}', 200), N('Płyty miedzi', '/c game.player.insert{name="copper-plate", count={v}}', 200), B('Odblokuj całe badania', '/c game.player.force.research_all_technologies()'), B('Edytor mapy', '/editor')] },
+    { title: 'Świat', items: [S('Prędkość gry', '/c game.speed = {v}', 0.25, 10, 1, { step: 0.25, u: '×' })] },
+  ] },
+  hoi4: { exec: { mode: 'console', open: 'grave' }, intro: 'Konsola nie działa w trybie Ironman.', sections: [
+    { title: 'Państwo', items: [T('Natychmiastowa budowa', 'ic'), T('Badanie jednym kliknięciem', 'research_on_icon_click'), N('Siła polityczna', 'pp {v}', 500), N('Rezerwy ludzkie', 'manpower {v}', 1000000), { t: 'Graj innym państwem', k: 'text', c: 'tag {v}', placeholder: 'np. GER' }] },
+    { title: 'Świat', items: [T('AI nic nie robi', 'ai')] },
+  ] },
+  dst: { exec: { mode: 'console', open: 'grave', close: false }, intro: 'Na serwerze z innymi graczami polecenia działają tylko dla administratora.', sections: [
+    { title: 'Gracz', items: [T('Nieśmiertelność', 'c_godmode()'), T('Darmowe wytwarzanie', 'c_freecrafting()'), S('Szybkość ruchu', 'c_speedmult({v})', 1, 5, 2, { step: 0.5 })] },
+    { title: 'Zasoby', items: [N('Złoto', 'c_give("goldnugget", {v})', 40), N('Drewno', 'c_give("log", {v})', 40), { t: 'Dowolny przedmiot', k: 'text', c: 'c_give("{v}", 10)', placeholder: 'np. cutgrass' }] },
+    { title: 'Świat', items: [B('Pomiń dzień', 'c_skip(1)'), B('Odkryj mapę', 'TheWorld.minimap.MiniMap:ShowArea(0, 0, 0, 10000)')] },
+  ] },
+  garrysmod: { exec: { mode: 'console', open: 'grave' }, server: ['garrysmod'], intro: 'Konsola: ~ (włącz w Opcjach → Zaawansowane). Najpierw włącz kody.', sections: [
+    { title: 'Najpierw', items: [{ ...B('Włącz kody', 'sv_cheats 1'), srv: ['garrysmod'] }] },
+    { title: 'Gracz', items: [T('Nieśmiertelność', 'god'), T('Nie umrzesz (obrażenia działają)', 'buddha'), T('Przenikanie przez ściany', 'noclip'), B('Cała broń', 'impulse 101')] },
+    { title: 'Świat', items: [S('Prędkość gry', 'host_timescale {v}', 0.1, 5, 1, { step: 0.1, u: '×' }), { ...S('Grawitacja', 'sv_gravity {v}', 0, 1200, 600, { step: 50 }), srv: ['garrysmod'] }, { t: 'Zmień mapę', k: 'text', c: 'changelevel {v}', placeholder: 'gm_construct', srv: ['garrysmod'] }] },
+  ] },
+  l4d2: { exec: { mode: 'console', open: 'grave' }, server: ['l4d2'], intro: 'Konsola: ~ (włącz w Opcjach). Najpierw włącz kody.', sections: [
+    { title: 'Najpierw', items: [{ ...B('Włącz kody', 'sv_cheats 1'), srv: ['l4d2'] }] },
+    { title: 'Gracz', items: [T('Nieśmiertelność', 'god 1', 'god 0'), T('Przenikanie przez ściany', 'noclip'), B('Ulecz', 'give health'), B('Strzelba automatyczna', 'give autoshotgun'), B('Karabin M16', 'give rifle')] },
+    { title: 'Świat', items: [T('Zatrzymaj hordy (reżyser AI)', 'director_stop', 'director_start'), B('Przywołaj Tanka', 'z_spawn tank'), S('Prędkość gry', 'host_timescale {v}', 0.1, 3, 1, { step: 0.1, u: '×' })] },
+  ] },
+  ets2: { exec: { mode: 'console', open: 'grave' }, toggles: ['scsConsole'], intro: 'Najpierw włącz konsolę przełącznikiem i uruchom grę ponownie.', sections: [
+    { title: 'Świat', items: [S('Godzina', 'g_set_time {v}', 0, 23, 12, { u: ':00' }), T('Bez ruchu ulicznego', 'g_traffic 0', 'g_traffic 1'), S('Prędkość symulacji', 'warp {v}', 1, 10, 1, { u: '×' })] },
+  ] },
+  stardew: { intro: 'Stardew Valley nie ma konsoli w grze – kody wpisuje się w oknie SMAPI. Najwygodniej zainstalować menu cheatów.', sections: [
     { title: 'Mody-trainery', items: [{ t: 'CJB Cheats Menu', d: 'Menu cheatów pod klawiszem P.', q: 'CJB Cheats Menu', src: 'nexus' }, { t: 'CJB Item Spawner', d: 'Dowolny przedmiot pod klawiszem I.', q: 'CJB Item Spawner', src: 'nexus' }] },
-    { title: 'Konsola SMAPI', items: [
-      { t: 'Pieniądze', c: 'player_setmoney 99999' }, { t: 'Diamenty', c: 'player_add name "Diamond" 10' }, { t: 'Godzina 6:00', c: 'world_settime 0600' },
-      { t: 'Zatrzymaj czas', c: 'world_freezetime 1' }, { t: 'Poziom rolnictwa', c: 'player_setlevel farming 10' }, { t: 'Pełna energia', c: 'player_setstamina 270' },
-    ] },
+    { title: 'Konsola SMAPI (do skopiowania)', items: [{ t: 'Pieniądze', c: 'player_setmoney 99999', copy: true }, { t: 'Diamenty', c: 'player_add name "Diamond" 10', copy: true }, { t: 'Zatrzymaj czas', c: 'world_freezetime 1', copy: true }, { t: 'Godzina 6:00', c: 'world_settime 0600', copy: true }] },
   ] },
-  rimworld: { intro: 'Tryb deweloperski RimWorlda daje menu z cheatami (natychmiastowe budowanie, przedmioty, tryb Boga). Włącz go przełącznikiem albo w grze: Opcje → Tryb deweloperski.', toggles: ['rimworldDev'], sections: [
-    { title: 'Po włączeniu trybu deweloperskiego', items: [
-      { t: 'Tryb Boga', d: 'Ikona na górnym pasku – budowanie bez materiałów i natychmiast.' }, { t: 'Akcje deweloperskie', d: 'Ikona narzędzi: przedmioty, zdarzenia, leczenie, pogoda.' },
-    ] },
+  rimworld: { toggles: ['rimworldDev'], intro: 'Tryb deweloperski daje menu z cheatami (tryb Boga, natychmiastowe budowanie, przedmioty).', sections: [
     { title: 'Mody-trainery', items: [{ t: 'Character Editor', d: 'Edycja kolonistów, umiejętności i cech.', q: 'Character Editor' }] },
   ] },
-  sevendays: { intro: 'Konsola: F1. Na serwerze CodeManagera część poleceń wyślesz przyciskiem „Na serwer”.', sections: [{ title: 'Kody', items: [
-    { t: 'Tryb debugowania', d: 'Nieśmiertelność i latanie (H, Q/Z).', c: 'dm' }, { t: 'Menu kreatywne', d: 'Wszystkie przedmioty pod klawiszem U.', c: 'cm' },
-    { t: 'Doświadczenie', c: 'giveselfxp 10000' }, { t: 'Dzień', c: 'settime day', srv: ['sevendays'] }, { t: 'Zrzut zaopatrzenia', c: 'spawnairdrop', srv: ['sevendays'] },
-    { t: 'Zabij wszystkich wrogów', c: 'killall', srv: ['sevendays'] },
-  ] }] },
-  projectzomboid: { intro: 'Polecenia administratora – na serwerze CodeManagera wyślesz je przyciskiem „Na serwer”. Zamień „nick” na nazwę gracza. W grze jednoosobowej uruchom grę z opcją -debug (menu debugowania).', sections: [{ title: 'Polecenia serwera', items: [
-    { t: 'Nieśmiertelność', c: 'godmod "nick"', srv: ['projectzomboid'] }, { t: 'Niewidzialność dla zombie', c: 'invisible "nick"', srv: ['projectzomboid'] },
-    { t: 'Przechodzenie przez ściany', c: 'noclip "nick"', srv: ['projectzomboid'] }, { t: 'Daj przedmiot', c: 'additem "nick" "Base.Axe" 1', srv: ['projectzomboid'] },
-    { t: 'Doświadczenie', c: 'addxp "nick" Woodwork=5', srv: ['projectzomboid'] }, { t: 'Rola administratora', c: 'setaccesslevel "nick" admin', srv: ['projectzomboid'] },
-    { t: 'Deszcz – start', c: 'startrain', srv: ['projectzomboid'] }, { t: 'Deszcz – stop', c: 'stoprain', srv: ['projectzomboid'] }, { t: 'Helikopter', c: 'chopper', srv: ['projectzomboid'] },
-    { t: 'Ogłoszenie', c: 'servermsg "Restart za 5 minut"', srv: ['projectzomboid'] },
-  ] }] },
-  subnautica: { intro: 'Konsola: najpierw F3 i odznacz „Disable Console”, potem Shift+Enter. W trybie przetrwania kody wyłączają osiągnięcia.', sections: [{ title: 'Kody', items: [
-    { t: 'Budowanie bez surowców', c: 'nocost' }, { t: 'Szybkie budowanie', c: 'fastbuild' }, { t: 'Bez obrażeń', c: 'nodamage' }, { t: 'Bez potrzeby tlenu', c: 'nooxygen' },
-    { t: 'Bez głodu i pragnienia', c: 'nosurvival' }, { t: 'Odblokuj wszystkie plany', c: 'unlockall' }, { t: 'Tytan', c: 'item titanium 10' }, { t: 'Seaglide', c: 'item seaglide 1' },
-    { t: 'Południe', c: 'daynight 0.5' },
-  ] }] },
-  factorio: { intro: 'Konsola: ~ (tylda). Polecenia /c wyłączają osiągnięcia w tym zapisie.', warning: 'Po pierwszym poleceniu /c gra pyta o potwierdzenie – wpisz je drugi raz.', sections: [{ title: 'Polecenia', items: [
-    { t: 'Edytor mapy', d: 'Tryb edytora z dowolnymi przedmiotami.', c: '/editor' },
-    { t: 'Płyty żelaza', c: '/c game.player.insert{name="iron-plate", count=200}' }, { t: 'Odblokuj całe badania', c: '/c game.player.force.research_all_technologies()' },
-    { t: 'Szybszy bieg', c: '/c game.player.character_running_speed_modifier = 2' }, { t: 'Szybsze ręczne wytwarzanie', c: '/c game.player.force.manual_crafting_speed_modifier = 10' },
-  ] }] },
-  hoi4: { intro: 'Konsola: ~ (tylda). Nie działa w trybie Ironman.', sections: [{ title: 'Kody', items: [
-    { t: 'Natychmiastowa budowa', c: 'ic' }, { t: 'Badanie jednym kliknięciem', c: 'research_on_icon_click' }, { t: 'Siła polityczna', c: 'pp 500' },
-    { t: 'Rezerwy ludzkie', c: 'manpower 1000000' }, { t: 'Graj innym państwem', c: 'tag GER' }, { t: 'AI nic nie robi', c: 'ai' },
-  ] }] },
-  dst: { intro: 'Konsola: ~ (tylda). Na serwerze z innymi graczami polecenia działają tylko dla administratora.', sections: [{ title: 'Kody', items: [
-    { t: 'Nieśmiertelność', c: 'c_godmode()' }, { t: 'Darmowe wytwarzanie', c: 'c_freecrafting()' }, { t: 'Złoto', c: 'c_give("goldnugget", 40)' }, { t: 'Szybszy ruch', c: 'c_speedmult(3)' },
-    { t: 'Pomiń dzień', c: 'c_skip(1)' }, { t: 'Odkryj mapę', c: 'TheWorld.minimap.MiniMap:ShowArea(0, 0, 0, 10000)' },
-  ] }] },
-  garrysmod: { intro: 'Konsola: ~ (włącz w Opcjach → Zaawansowane). Na serwerze polecenia sv_ wymagają uprawnień administratora.', sections: [{ title: 'Polecenia', items: [
-    { t: 'Włącz kody', c: 'sv_cheats 1', srv: ['garrysmod'] }, { t: 'Nieśmiertelność', c: 'god' }, { t: 'Nie umrzesz (obrażenia działają)', c: 'buddha' },
-    { t: 'Przechodzenie przez ściany', c: 'noclip' }, { t: 'Cała broń', c: 'impulse 101' }, { t: 'Zmień mapę', c: 'changelevel gm_construct', srv: ['garrysmod'] },
-  ] }] },
-  l4d2: { intro: 'Konsola: ~ (włącz w Opcjach → Klawiatura → Zaawansowane). Działa na własnym serwerze albo w grze lokalnej.', sections: [{ title: 'Polecenia', items: [
-    { t: 'Włącz kody', c: 'sv_cheats 1', srv: ['l4d2'] }, { t: 'Nieśmiertelność', c: 'god 1', srv: ['l4d2'] }, { t: 'Ulecz', c: 'give health' }, { t: 'Strzelba', c: 'give autoshotgun' },
-    { t: 'Przywołaj Tanka', c: 'z_spawn tank' }, { t: 'Zatrzymaj hordy (reżyser AI)', c: 'director_stop', srv: ['l4d2'] }, { t: 'Przechodzenie przez ściany', c: 'noclip' },
-  ] }] },
-  ets2: { intro: 'Po włączeniu konsoli otwierasz ją klawiszem ~ (tylda).', toggles: ['scsConsole'], sections: [{ title: 'Polecenia', items: [
-    { t: 'Godzina 12:00', c: 'g_set_time 12' }, { t: 'Bez ruchu ulicznego', c: 'g_traffic 0' }, { t: 'Przyspiesz czas symulacji', c: 'warp 2' }, { t: 'Normalny czas', c: 'warp 1' },
-  ] }] },
-  ats: null,
+  terraria: { intro: 'Terraria nie ma konsoli. Tryb Podróży w grze daje powielanie przedmiotów i nieśmiertelność, a pełne trainery to mody tModLoadera.', sections: [{ title: 'Mody-trainery', items: [{ t: 'Cheat Sheet', d: 'Przedmioty, NPC i narzędzia.', q: 'Cheat Sheet' }, { t: "HERO's Mod", d: 'Panel administratora: przedmioty, czas, pogoda, nieśmiertelność.', q: "HERO's Mod" }] }] },
   mysummercar: { intro: 'Trainery do My Summer Car działają przez MSCLoader.', sections: [{ title: 'Mody-trainery', items: [{ t: 'Developer Toolset', d: 'Teleport, pieniądze, statystyki i naprawa auta.', q: 'Developer Toolset', src: 'nexus' }] }] },
   hollowknight: { intro: 'Trainery do Hollow Knight działają przez Modding API.', sections: [{ title: 'Mody-trainery', items: [{ t: 'Debug Mod', d: 'Nieśmiertelność, przedmioty, umiejętności i teleport.', q: 'Debug Mod' }] }] },
-  lethalcompany: { intro: 'Menu administratora jako mod z Thunderstore (BepInEx). Używaj tylko w grze z osobami, które się zgadzają.', sections: [{ title: 'Mody-trainery', items: [{ t: 'Imperium', d: 'Menu dla twórców: przedmioty, potwory, pogoda, nieśmiertelność.', q: 'Imperium', src: 'thunderstore' }] }] },
+  lethalcompany: { intro: 'Menu administratora jako mod z Thunderstore. Używaj w grze z osobami, które się zgadzają.', sections: [{ title: 'Mody-trainery', items: [{ t: 'Imperium', d: 'Przedmioty, potwory, pogoda, nieśmiertelność.', q: 'Imperium', src: 'thunderstore' }] }] },
+  theforest: { intro: 'Konsolę The Forest włącza się wpisaniem „developermodeon” w menu głównym, potem w grze F1.', sections: [{ title: 'Kody (do skopiowania)', items: [{ t: 'Włącz konsolę (w menu głównym)', c: 'developermodeon', copy: true }, { t: 'Nieśmiertelność', c: 'godmode on', copy: true }, { t: 'Budowanie bez surowców', c: 'buildhack on', copy: true }, { t: 'Nieskończone przedmioty', c: 'itemhack on', copy: true }] }] },
+  citiesskylines: { intro: 'Cities: Skylines ma wbudowane „mody” z nieograniczonymi pieniędzmi i odblokowanymi budynkami – włączysz je w menu Treści przed nową grą.', sections: [] },
+  stormworks: { intro: 'W Stormworks nieograniczone pieniądze i paliwo włączysz w ustawieniach nowej gry (tryb własny).', sections: [] },
 };
+G.ats = { ...G.ets2 };
+G.l4d = { ...G.l4d2, server: [] };
+G.subnauticabz = { ...G.subnautica };
 
-// gry z tą samą treścią
-module.exports.ats = { ...module.exports.ets2 };
-// Valheim: konsola wymaga opcji uruchamiania -console
-module.exports.valheim = { intro: 'Konsola: F5. Jeśli się nie otwiera, dodaj -console w Steam → Valheim → Właściwości → Opcje uruchamiania. Najpierw wpisz devcommands.', sections: [{ title: 'Kody', items: [
-  { t: 'Włącz kody', c: 'devcommands' }, { t: 'Nieśmiertelność', c: 'god' }, { t: 'Wrogowie cię nie widzą', c: 'ghost' }, { t: 'Latanie i darmowe budowanie', d: 'Potem Z – latanie, B – budowanie bez surowców.', c: 'debugmode' },
-  { t: 'Ulecz', c: 'heal' }, { t: 'Odkryj mapę', c: 'exploremap' }, { t: 'Drewno', c: 'spawn Wood 50' }, { t: 'Umiejętność', c: 'raiseskill Swords 100' },
-  { t: 'Pora dnia', c: 'tod 0.5' }, { t: 'Zabij wrogów w pobliżu', c: 'killall' },
-] }] };
-// gry na BepInEx / MelonLoader bez własnej listy – wyszukiwanie menu cheatów
-for (const id of ['repo', 'contentwarning', 'schedule1', 'cms2021', 'sotf', 'peopleplayground']) module.exports[id] = { intro: 'Trainery do tej gry to mody. Wyszukaj menu cheatów i zainstaluj je jak zwykły mod.', sections: [{ title: 'Mody-trainery', items: [{ t: 'Menu cheatów', q: 'cheat menu' }, { t: 'Trainer', q: 'trainer' }] }] };
+// gry sieciowe z ochroną przed oszustami – trainer celowo niedostępny
+const BLOCKED = ['amongus', 'phasmophobia', 'hellletloose', 'squad', 'insurgencysandstorm', 'payday3', 'readyornot'];
+// gry z modami na Thunderstore / BepInEx / MelonLoader – wyszukiwanie menu cheatów
+const UNITY_MODS = ['repo', 'contentwarning', 'schedule1', 'cms2021', 'sotf', 'peopleplayground', 'mygarage', 'monbazou', 'thelongdrive', 'derailvalley', 'brickrigs', 'scrapmechanic', 'raft', 'mywintercar'];
+
+module.exports = { G, BLOCKED, UNITY_MODS };

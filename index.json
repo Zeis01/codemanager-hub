@@ -1,46 +1,46 @@
 {
  "v": 1,
- "updated": "2026-11-27T16:27:15.725Z",
+ "updated": "2026-11-27T19:01:26.669Z",
  "count": 2,
  "items": [
   {
    "id": "zeis01-trainery",
    "type": "plugin",
    "name": "Trainer i kody",
-   "description": "Zakładka na stronie gry z kodami konsoli i kodami oszustw dla ponad 30 gier, przełącznikami trybów deweloperskich (RimWorld, Wiedźmin 3, ETS2/ATS) i modami-trainerami do zainstalowania jednym kliknięciem. Bez edycji pamięci gry.",
-   "version": "1.0.0",
+   "description": "Opcje w stylu trainerów dla wszystkich gier z CodeManagera: przełączniki, suwaki i pola (nieśmiertelność, pieniądze, prędkość gry, pora dnia…) wpisywane w grze jednym kliknięciem, polecenia serwerów, przełączniki trybów deweloperskich i mody-trainery. Działa w nakładce Alt+Z (CodeManager 2.1.7).",
+   "version": "2.0.0",
    "author": "Zeis01",
    "tags": [
     "trainer",
-    "kody",
     "cheaty",
-    "konsola"
+    "kody",
+    "nakładka"
    ],
    "games": [],
-   "updated": "2026-11-27T18:00:00.000Z",
+   "updated": "2026-11-27T21:00:00.000Z",
    "files": [
     {
      "path": "plugin.json",
-     "size": 310,
-     "sha256": "67cee0ccc4ecd82cc150a062b8aeeeaa6d48c985238c388d112450be67e823a1"
+     "size": 315,
+     "sha256": "dbabfceb90b1a71006c388c13648c5773689ac99a2352c2661ae8e78bc281179"
     },
     {
      "path": "main.js",
-     "size": 5770,
-     "sha256": "9e4a3ff53a1d89b620a1b30adbf280e15076172b8dee50f41f7ac594732ced3c"
+     "size": 7859,
+     "sha256": "bf6114c81b661e96af11908e6bd10ffea589e8afb7f0291a16122642f25a1113"
     },
     {
      "path": "data.js",
-     "size": 17739,
-     "sha256": "f32fc35760d132ca489d6f17f5ea95de022703c3925446b05ffb8db38c3b6212"
+     "size": 20105,
+     "sha256": "f30bafef05f54d09a66abe6e93cc8b1debee2d8ae796a3ec9c42514af5524ad5"
     },
     {
      "path": "README.md",
-     "size": 1265,
-     "sha256": "180722ef44acd41f58c3e7fbd63338f7f9c6385d19858fa36da872a7764ba108"
+     "size": 1678,
+     "sha256": "f0c71b5ab5265b3981bd386b45e59cc89d99584e201feb4c0e3da89ff63f64b4"
     }
    ],
-   "size": 25084
+   "size": 29957
   },
   {
    "id": "zeis01-fiolet-nocny",

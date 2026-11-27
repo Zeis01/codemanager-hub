@@ -1,7 +1,7 @@
 {
   "name": "Trainer i kody",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "author": "Zeis01",
-  "description": "Zakładka „Trainer i kody” na stronie gry: kody konsoli i kody oszustw, przełączniki trybów deweloperskich i mody-trainery do zainstalowania jednym kliknięciem. Bez edycji pamięci gry.",
+  "description": "Opcje w stylu trainerów (przełączniki, suwaki, pola) dla wszystkich gier z CodeManagera – w nakładce Alt+Z i na stronie gry. Bez edycji pamięci gry (do tego jest skaner pamięci w nakładce).",
   "main": "main.js"
 }

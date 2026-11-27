@@ -2,11 +2,21 @@
   "id": "zeis01-trainery",
   "type": "plugin",
   "name": "Trainer i kody",
-  "description": "Zakładka na stronie gry z kodami konsoli i kodami oszustw dla ponad 30 gier, przełącznikami trybów deweloperskich (RimWorld, Wiedźmin 3, ETS2/ATS) i modami-trainerami do zainstalowania jednym kliknięciem. Bez edycji pamięci gry.",
-  "version": "1.0.0",
+  "description": "Opcje w stylu trainerów dla wszystkich gier z CodeManagera: przełączniki, suwaki i pola (nieśmiertelność, pieniądze, prędkość gry, pora dnia…) wpisywane w grze jednym kliknięciem, polecenia serwerów, przełączniki trybów deweloperskich i mody-trainery. Działa w nakładce Alt+Z (CodeManager 2.1.7).",
+  "version": "2.0.0",
   "author": "Zeis01",
-  "tags": ["trainer", "kody", "cheaty", "konsola"],
+  "tags": [
+    "trainer",
+    "cheaty",
+    "kody",
+    "nakładka"
+  ],
   "games": [],
-  "updated": "2026-11-27T18:00:00.000Z",
-  "files": ["plugin.json", "main.js", "data.js", "README.md"]
+  "updated": "2026-11-27T21:00:00.000Z",
+  "files": [
+    "plugin.json",
+    "main.js",
+    "data.js",
+    "README.md"
+  ]
 }

@@ -1,6 +1,6 @@
-// Wtyczka „Trainer i kody” dla CodeManagera: zakładka na stronie gry z kodami konsoli, kodami oszustw,
-// trybami deweloperskimi (przełączniki) i modami-trainerami do zainstalowania jednym kliknięciem.
-// Bez wstrzykiwania kodu i edycji pamięci gry – tylko oficjalne konsole, pliki ustawień i mody.
+// Wtyczka „Trainer i kody” 2.0 dla CodeManagera: opcje w stylu trainerów (przełączniki, suwaki, pola) dla gier z CodeManagera.
+// Opcje działają przez konsole gier (CodeManager sam je otwiera i wpisuje polecenie – od wersji 2.1.7), konsole serwerów,
+// pliki ustawień i mody-trainery. Wtyczka nie zmienia pamięci gry – do tego jest skaner pamięci w nakładce CodeManagera.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -61,22 +61,45 @@ module.exports = function activate(api) {
   };
   const backup = f => { const b = f + '.codemanager-bak'; if (!fs.existsSync(b)) fs.copyFileSync(f, b); };
 
+  const { G, BLOCKED, UNITY_MODS } = DATA;
+  // opcja z danych → element zakładki (CodeManager rysuje przełączniki, suwaki, pola i przyciski)
+  function item(gameId, d, i, idx) {
+    if (i.q || i.link) return { title: i.t, desc: i.d, search: i.q ? { q: i.q, src: i.src, label: 'Znajdź i zainstaluj' } : undefined, link: i.link };
+    const srv = i.srv || d.server;
+    const show = i.k === 'toggle' ? (i.on === i.off ? i.on : `${i.on}  /  ${i.off}`) : i.c;
+    if (i.copy || (!d.exec && !(srv && srv.length))) return { title: i.t, desc: i.d, code: show };
+    const base = d.exec || { mode: 'server' };
+    const exec = { ...base, server: srv && srv.length ? srv : undefined };
+    if (i.k === 'toggle') { exec.on = i.on; exec.off = i.off; } else exec.text = i.c;
+    return { id: `${gameId}-${idx}`, title: i.t, desc: i.d, kind: i.k || 'button', exec, code: show, server: i.k === 'toggle' ? undefined : srv, min: i.min, max: i.max, step: i.step, value: i.v, unit: i.u, placeholder: i.placeholder };
+  }
+  function toggleItems(ctx, ids) {
+    return (ids || []).map(id => {
+      const T = TOGGLES[id]; const f = T.file(ctx); let on = false; try { on = !!f && fs.existsSync(f) && T.get(f); } catch { /* */ }
+      return { title: T.title, desc: f ? `${T.desc} Plik: ${f}` : T.desc + ' (najpierw wskaż folder gry)', toggle: { id: 'toggle:' + id, on } };
+    });
+  }
+  const SCANNER = { title: 'Skaner pamięci', items: [{ title: 'Pieniądze, amunicja, zdrowie – dowolna wartość', desc: 'W grze naciśnij skrót nakładki (domyślnie Alt+Z) → Skaner pamięci. Wpisz wartość widoczną na ekranie, zmień ją w grze i zawęź wyniki, a potem ustaw albo zamroź wartość.' }] };
+  const WARN = 'Używaj opcji w grze jednoosobowej albo na własnym serwerze. W grach sieciowych z ochroną przed oszustami (EAC, BattlEye) grozi to banem.';
+
   api.addGamePanel({
-    id: 'trainer', title: 'Trainer i kody', games: Object.keys(DATA).filter(k => DATA[k]),
+    id: 'trainer', title: 'Trainer i kody', games: null,
     data(ctx) {
-      const d = DATA[ctx.gameId]; if (!d) return { sections: [] };
-      const sections = [];
-      if ((d.toggles || []).length) {
-        sections.push({ title: 'Przełączniki', note: 'Zmieniają pliki ustawień gry (kopia zapasowa obok pliku: .codemanager-bak). Zmiana działa po ponownym uruchomieniu gry.', items: d.toggles.map(id => {
-          const T = TOGGLES[id]; const f = T.file(ctx); let on = false; try { on = !!f && fs.existsSync(f) && T.get(f); } catch { /* */ }
-          return { title: T.title, desc: f ? `${T.desc} Plik: ${f}` : T.desc + ' (najpierw wskaż folder gry)', toggle: { id: 'toggle:' + id, on } };
-        }) });
+      const id = ctx.gameId;
+      if (BLOCKED.includes(id)) return { intro: 'To gra sieciowa z ochroną przed oszustami. Trainer i skaner pamięci są dla niej celowo wyłączone – mogłyby spowodować bana konta.', sections: [] };
+      const d = G[id];
+      if (!d) {
+        const thunder = UNITY_MODS.includes(id);
+        return { intro: 'Ta gra nie ma konsoli z kodami. Użyj skanera pamięci w nakładce albo zainstaluj mod-trainer.', warning: WARN, sections: [
+          { title: 'Mody-trainery', items: [{ title: 'Menu cheatów', desc: 'Wyszukaj mod z menu cheatów i zainstaluj go jak zwykły mod.', search: { q: thunder ? 'cheat menu' : 'cheat', label: 'Znajdź i zainstaluj' } }, { title: 'Trainer', search: { q: 'trainer', label: 'Znajdź i zainstaluj' } }] },
+          SCANNER,
+        ] };
       }
-      for (const s of d.sections || []) sections.push({ title: s.title, note: s.note, items: (s.items || []).map(i => ({
-        title: i.t, desc: i.d, code: i.c, server: i.srv, link: i.link,
-        search: i.q ? { q: i.q, src: i.src, label: 'Znajdź i zainstaluj' } : undefined,
-      })) });
-      return { intro: d.intro, warning: d.warning || 'Używaj kodów w grze jednoosobowej albo na własnym serwerze. W grach sieciowych z ochroną przed oszustami (EAC, BattlEye) grozi to banem.', sections };
+      const sections = [];
+      if ((d.toggles || []).length) sections.push({ title: 'Przełączniki', note: 'Zmieniają pliki ustawień gry (kopia zapasowa obok pliku: .codemanager-bak). Działają po ponownym uruchomieniu gry.', items: toggleItems(ctx, d.toggles) });
+      for (const s of d.sections || []) sections.push({ title: s.title, note: s.note, items: (s.items || []).map((i, n) => item(id, d, i, `${s.title}-${n}`)) });
+      sections.push(SCANNER);
+      return { intro: d.intro, warning: d.warning || WARN, sections };
     },
     run(ctx, action, payload) {
       const m = /^toggle:(\w+)$/.exec(action || ''); if (!m || !TOGGLES[m[1]]) throw new Error('Nieznana akcja.');
